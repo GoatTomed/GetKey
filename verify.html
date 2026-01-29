@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyGuardius - Verifying...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        body { background: #0a0a0a; color: #fafafa; }
+        .grain::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulance type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.03; pointer-events: none; }
+        .spinner { border: 3px solid rgba(59, 130, 246, 0.3); border-top: 3px solid #3b82f6; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center grain">
+    <div class="text-center">
+        <div class="inline-flex items-center gap-2.5 mb-6">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-500">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span class="text-2xl font-bold">KeyGuardius</span>
+        </div>
+        <div class="spinner mx-auto mb-4"></div>
+        <h2 class="text-xl font-semibold mb-2">Verifying Step...</h2>
+        <p id="status" class="text-sm text-zinc-500">Please wait</p>
+    </div>
+
+    <script>
+        function getDeviceId() {
+            let id = localStorage.getItem('device_id');
+            if (!id) {
+                id = Array(16).fill(0).map(() => Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
+                localStorage.setItem('device_id', id);
+            }
+            return id;
+        }
+
+        function generateVerificationId() {
+            return Array(32).fill(0).map(() => Math.floor(Math.random()*16).toString(16)).join('');
+        }
+
+        function processVerification() {
+            const params = new URLSearchParams(window.location.search);
+            const callbackName = params.get('callback');
+            
+            if (!callbackName) {
+                document.getElementById('status').textContent = 'Invalid verification link';
+                setTimeout(() => window.location.href = 'auth-page.html', 2000);
+                return;
+            }
+
+            // Get current user
+            const currentUser = localStorage.getItem('kg_current_user');
+            if (!currentUser) {
+                document.getElementById('status').textContent = 'Please login first';
+                setTimeout(() => window.location.href = 'auth-page.html', 2000);
+                return;
+            }
+
+            const user = JSON.parse(currentUser);
+            const deviceId = getDeviceId();
+            
+            // Load user data
+            let userData = JSON.parse(localStorage.getItem(`kg_data_${user.username}`) || '{}');
+            if (!userData.checkpoints) userData.checkpoints = [];
+            if (!userData.verificationIds) userData.verificationIds = {};
+
+            // Find checkpoint and step by callback name
+            let targetCp = null;
+            let targetStep = null;
+            let stepIndex = -1;
+
+            for (const cp of userData.checkpoints) {
+                const foundStep = cp.steps.findIndex(s => s.callbackName === callbackName);
+                if (foundStep !== -1) {
+                    targetCp = cp;
+                    targetStep = cp.steps[foundStep];
+                    stepIndex = foundStep;
+                    break;
+                }
+            }
+
+            if (!targetCp || !targetStep) {
+                document.getElementById('status').textContent = 'Checkpoint not found';
+                setTimeout(() => window.location.href = 'auth-page.html', 2000);
+                return;
+            }
+
+            // Check if this verification ID has been used
+            const verifyId = params.get('vid');
+            if (verifyId && userData.verificationIds[verifyId]) {
+                document.getElementById('status').textContent = 'This verification link has already been used';
+                setTimeout(() => window.location.href = `dashboard.html?cp=${targetCp.id}`, 3000);
+                return;
+            }
+
+            // Generate new verification ID for this use
+            const newVerifyId = generateVerificationId();
+            
+            // Mark this verification ID as used
+            if (!userData.verificationIds) userData.verificationIds = {};
+            userData.verificationIds[newVerifyId] = {
+                cpId: targetCp.id,
+                stepToken: targetStep.token,
+                deviceId: deviceId,
+                timestamp: new Date().toISOString(),
+                used: true
+            };
+
+            // Also mark the old one if it exists
+            if (verifyId) {
+                userData.verificationIds[verifyId] = {
+                    cpId: targetCp.id,
+                    stepToken: targetStep.token,
+                    deviceId: deviceId,
+                    timestamp: new Date().toISOString(),
+                    used: true
+                };
+            }
+
+            localStorage.setItem(`kg_data_${user.username}`, JSON.stringify(userData));
+
+            // Redirect to dashboard with verification
+            document.getElementById('status').textContent = 'Verification successful! Redirecting...';
+            setTimeout(() => {
+                window.location.href = `dashboard.html?cp=${targetCp.id}&step=${targetStep.token}&vid=${newVerifyId}`;
+            }, 1000);
+        }
+
+        processVerification();
+    </script>
+</body>
+</html>

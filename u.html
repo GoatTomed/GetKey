@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyGuardius - Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+                        mono: ['DM Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { 
+            font-family: 'DM Sans', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        body { 
+            background: #0a0a0a;
+            color: #fafafa;
+        }
+
+        .font-mono { font-family: 'DM Mono', monospace; }
+
+        .grain::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        .dot-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .theme-blue { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); }
+        .theme-purple { background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%); }
+        .theme-green { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); }
+        .theme-red { background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); }
+        .theme-orange { background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%); }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .provider-logo {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            filter: brightness(1.2);
+        }
+
+        .provider-badge {
+            background: rgba(24, 24, 27, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground">
+    
+    <div class="min-h-screen flex flex-col relative overflow-hidden grain">
+        <div class="absolute inset-0 dot-pattern"></div>
+        <div id="theme-glow" class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl transition-all duration-500"></div>
+        
+        <nav class="relative border-b border-white/[0.08] backdrop-blur-xl bg-black/40">
+            <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-500">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span class="font-semibold text-[15px]">KeyGuardius</span>
+                </div>
+                <div class="flex gap-2">
+                    <a href="auth-page.html" class="h-9 px-4 bg-white/[0.06] hover:bg-white/[0.08] text-white text-sm font-medium rounded-lg border border-white/[0.08] btn-primary">Login</a>
+                    <a href="auth-page.html" class="h-9 px-4 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg btn-primary">Sign Up</a>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="flex-1 flex items-center justify-center px-6 relative py-12">
+            <div class="max-w-5xl w-full mx-auto">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-24 h-24 rounded-2xl bg-blue-500/10 border-2 border-blue-500/20 mb-6">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-500">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h1 id="username-title" class="text-5xl md:text-6xl font-bold mb-4"></h1>
+                    <p class="text-lg text-zinc-400">Select a checkpoint to verify and get your key</p>
+                </div>
+
+                <div class="max-w-2xl mx-auto mb-8 space-y-4">
+                    <div class="bg-blue-500/5 border border-blue-500/20 rounded-xl p-4">
+                        <p class="text-sm font-medium text-zinc-400 mb-2 text-center">Share Your Profile Link</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="share-url" class="flex-1 bg-black/40 border border-white/[0.08] rounded-lg px-4 py-2.5 font-mono text-sm text-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-500" readonly onclick="this.select()">
+                            <button onclick="copyShareUrl()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-semibold whitespace-nowrap btn-primary">Copy</button>
+                        </div>
+                        <p class="text-xs text-zinc-500 mt-2 text-center">Anyone with this link can access your checkpoints</p>
+                    </div>
+
+                    <div id="search-container" class="relative">
+                        <input type="text" id="search-input" placeholder="Search checkpoints..." class="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 pl-11 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                <div id="checkpoints-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                
+                <div id="no-checkpoints" class="hidden text-center py-12">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-white/[0.04] border border-white/[0.08] mb-4">
+                        <svg class="w-8 h-8 text-zinc-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-zinc-500 text-lg">No checkpoints found</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="relative border-t border-white/[0.08] backdrop-blur-xl bg-black/40 py-6">
+            <div class="max-w-7xl mx-auto px-6 text-center">
+                <p class="text-xs text-zinc-500">KeyGuardius © 2026</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const themeColors = {
+            blue: { bg: '#1e40af', light: '#3b82f6', border: '#60a5fa', glow: 'bg-blue-500/10' },
+            purple: { bg: '#5b21b6', light: '#8b5cf6', border: '#a78bfa', glow: 'bg-purple-500/10' },
+            green: { bg: '#065f46', light: '#10b981', border: '#34d399', glow: 'bg-green-500/10' },
+            red: { bg: '#991b1b', light: '#ef4444', border: '#f87171', glow: 'bg-red-500/10' },
+            orange: { bg: '#9a3412', light: '#f97316', border: '#fb923c', glow: 'bg-orange-500/10' }
+        };
+
+        const providerLogos = {
+            workink: 'https://i.imgur.com/NdGbNPO.png',
+            lootlabs: 'https://creators.lootlabs.gg/assets/svg/logo.svg',
+            linkvertise: 'https://linkvertise.com/assets/img/linkvertise_logo_big.svg',
+            luarmor: 'https://luarmor.net/favicon.ico',
+            cutyio: 'https://cdn.cuty.io/images/shared/favicon.ico'
+        };
+
+        const providerDomains = {
+            'lootdest.org': 'lootlabs',
+            'loot-link.com': 'lootlabs',
+            'loot-links.com': 'lootlabs',
+            'lootlabs.gg': 'lootlabs',
+            'work.ink': 'workink',
+            'linkvertise.com': 'linkvertise',
+            'link-vertise.com': 'linkvertise',
+            'luarmor.net': 'luarmor',
+            'cuty.io': 'cutyio'
+        };
+
+        let allCheckpoints = [];
+        let filteredCheckpoints = [];
+
+        function getUsername() {
+            // Priority 1: Hash routing (/u#Tom or /u.html#Tom)
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                return decodeURIComponent(hash);
+            }
+            
+            // Priority 2: Query parameter (?u=Tom)
+            const params = new URLSearchParams(window.location.search);
+            const queryUsername = params.get('u');
+            if (queryUsername) {
+                return queryUsername;
+            }
+            
+            // Priority 3: Path-based (future-proof)
+            const path = window.location.pathname;
+            if (path.includes('/u/')) {
+                return path.split('/u/')[1].replace(/\/$/, '') || '';
+            }
+            
+            return '';
+        }
+
+        function copyShareUrl() {
+            const input = document.getElementById('share-url');
+            const actualUrl = input.dataset.actualUrl || input.value;
+            
+            // Copy actual working URL to clipboard
+            navigator.clipboard.writeText(actualUrl).then(() => {
+                alert('URL copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                input.select();
+                document.execCommand('copy');
+                alert('URL copied to clipboard!');
+            });
+        }
+
+        function detectProvider(url) {
+            try {
+                const urlObj = new URL(url);
+                const hostname = urlObj.hostname.replace('www.', '');
+                
+                for (const [domain, provider] of Object.entries(providerDomains)) {
+                    if (hostname.includes(domain)) {
+                        return provider;
+                    }
+                }
+                return null;
+            } catch {
+                return null;
+            }
+        }
+
+        function getProviderName(provKey) {
+            const names = {
+                workink: 'Work.ink',
+                lootlabs: 'Lootlabs',
+                linkvertise: 'Linkvertise',
+                luarmor: 'Luarmor',
+                cutyio: 'Cuty.io'
+            };
+            return names[provKey] || provKey;
+        }
+
+        function updateThemeGlow(theme) {
+            const glowEl = document.getElementById('theme-glow');
+            glowEl.className = `absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] ${themeColors[theme].glow} rounded-full blur-3xl transition-all duration-500`;
+        }
+
+        function renderCheckpoints(checkpoints) {
+            const container = document.getElementById('checkpoints-container');
+            const noCheckpoints = document.getElementById('no-checkpoints');
+
+            if (checkpoints.length === 0) {
+                container.classList.add('hidden');
+                noCheckpoints.classList.remove('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            noCheckpoints.classList.add('hidden');
+
+            // Update theme glow based on first checkpoint
+            if (checkpoints.length > 0) {
+                updateThemeGlow(checkpoints[0].theme || 'blue');
+            }
+
+            container.innerHTML = checkpoints.map(cp => {
+                const theme = themeColors[cp.theme || 'blue'];
+                const username = getUsername();
+                const checkpointUrl = `checkpoint.html?u=${encodeURIComponent(username)}&cp=${cp.id}`;
+                
+                // Detect providers from step URLs
+                const detectedProviders = [];
+                cp.steps.forEach(step => {
+                    const provider = detectProvider(step.url);
+                    if (provider && !detectedProviders.includes(provider)) {
+                        detectedProviders.push(provider);
+                    }
+                });
+                
+                return `
+                    <a href="${checkpointUrl}" class="block border border-white/[0.08] rounded-xl p-6 bg-white/[0.02] card-hover">
+                        <div class="flex flex-col h-full">
+                            <div class="flex items-start gap-4 mb-4">
+                                <div class="h-14 w-14 rounded-xl flex items-center justify-center flex-shrink-0" style="background: ${theme.bg}">
+                                    <svg class="h-7 w-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-bold text-lg mb-1">${cp.name}</h3>
+                                    <p class="text-sm text-zinc-500">${cp.steps.length} verification step${cp.steps.length !== 1 ? 's' : ''}</p>
+                                </div>
+                            </div>
+                            
+                            ${detectedProviders.length > 0 ? `
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    ${detectedProviders.map(prov => `
+                                        <div class="provider-badge">
+                                            <img src="${providerLogos[prov]}" alt="${getProviderName(prov)}" class="provider-logo" onerror="this.style.display='none'">
+                                            <span class="text-xs text-zinc-400">${getProviderName(prov)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                            
+                            <div class="mt-auto">
+                                <div class="flex items-center gap-2 text-sm font-medium" style="color: ${theme.light}">
+                                    <span>Start Verification</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function filterCheckpoints(query) {
+            if (!query.trim()) {
+                filteredCheckpoints = [...allCheckpoints];
+            } else {
+                const lowerQuery = query.toLowerCase();
+                filteredCheckpoints = allCheckpoints.filter(cp => 
+                    cp.name.toLowerCase().includes(lowerQuery) ||
+                    cp.steps.some(step => step.title.toLowerCase().includes(lowerQuery))
+                );
+            }
+            renderCheckpoints(filteredCheckpoints);
+        }
+
+        function loadCheckpoints() {
+            const username = getUsername();
+            console.log('Loading profile for username:', username);
+            
+            if (!username) {
+                console.log('No username found, redirecting to dashboard');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            document.getElementById('username-title').textContent = username;
+            document.title = `${username} - KeyGuardius`;
+
+            // Display URL as u/{user} but actual link uses query parameter
+            const displayUrl = `${window.location.origin}/u/${encodeURIComponent(username)}`;
+            const actualUrl = `${window.location.origin}/u.html?u=${encodeURIComponent(username)}`;
+            
+            // Show pretty URL but copy real URL
+            document.getElementById('share-url').value = displayUrl;
+            document.getElementById('share-url').dataset.actualUrl = actualUrl;
+
+            // Get all users' data and find checkpoints
+            const users = JSON.parse(localStorage.getItem('kg_users') || '[]');
+            console.log('Total users found:', users.length);
+            
+            let userCheckpoints = [];
+
+            users.forEach(user => {
+                const userData = JSON.parse(localStorage.getItem(`kg_data_${user.username}`) || '{}');
+                const checkpoints = userData.checkpoints || [];
+                console.log(`User ${user.username} has ${checkpoints.length} checkpoints`);
+                const userCps = checkpoints.filter(cp => cp.user === username);
+                console.log(`Found ${userCps.length} checkpoints for username "${username}"`);
+                userCheckpoints = userCheckpoints.concat(userCps.map(cp => ({...cp, ownerUsername: user.username})));
+            });
+
+            console.log('Total checkpoints for this profile:', userCheckpoints.length);
+            allCheckpoints = userCheckpoints;
+            filteredCheckpoints = [...allCheckpoints];
+            renderCheckpoints(filteredCheckpoints);
+
+            // Setup search
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                filterCheckpoints(e.target.value);
+            });
+        }
+
+        loadCheckpoints();
+    </script>
+</body>
+</html>

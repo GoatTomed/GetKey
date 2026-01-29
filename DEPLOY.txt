@@ -1,0 +1,86 @@
+═══════════════════════════════════════════════════════════════
+   KEYGUARDIUS - VERCEL DEPLOYMENT GUIDE
+═══════════════════════════════════════════════════════════════
+
+📦 WHAT'S IN THIS FOLDER:
+  ✅ index.html         - Homepage
+  ✅ auth-page.html     - Login/Signup
+  ✅ dashboard.html     - Dashboard
+  ✅ u.html            - Profile pages
+  ✅ checkpoint.html   - Verification flow
+  ✅ verify.html       - Callback handler
+  ✅ 404.html          - Error page
+  ✅ vercel.json       - Vercel config (IMPORTANT!)
+
+═══════════════════════════════════════════════════════════════
+   🚀 DEPLOY IN 3 EASY STEPS:
+═══════════════════════════════════════════════════════════════
+
+1. Go to: https://vercel.com
+   
+2. Click "Add New Project" → "Browse"
+   
+3. Upload THIS ENTIRE FOLDER (keyguardius-vercel)
+   
+4. Click "Deploy"
+
+DONE! 🎉
+
+Your site will be live at:
+https://keyguardius.vercel.app
+
+(Or whatever name Vercel assigns)
+
+═══════════════════════════════════════════════════════════════
+   ✨ FEATURES THAT WORK:
+═══════════════════════════════════════════════════════════════
+
+✅ Clean URLs: /u/Tom (Vercel routing makes this work!)
+✅ Profile Pages: Works perfectly
+✅ Checkpoints: Full verification flow
+✅ HWID Locking: Hardware binding
+✅ Key Management: Generate and manage keys
+✅ Search: Find checkpoints easily
+✅ Themes: Multiple color schemes
+✅ Admin Panel: Manage all checkpoints and keys
+
+═══════════════════════════════════════════════════════════════
+   📝 FIRST LOGIN:
+═══════════════════════════════════════════════════════════════
+
+Default Admin Account:
+Username: Tom
+Password: Tocson12
+
+(You can create more accounts after login)
+
+═══════════════════════════════════════════════════════════════
+   🔧 TROUBLESHOOTING:
+═══════════════════════════════════════════════════════════════
+
+❌ Site not loading?
+   → Wait 1-2 minutes for deployment to complete
+   → Check Vercel dashboard for deployment status
+
+❌ URLs not working?
+   → Make sure vercel.json was uploaded
+   → Check that all files are in root (not in subfolders)
+
+❌ 404 errors?
+   → Ensure 404.html was uploaded
+   → Clear browser cache (Ctrl+Shift+R)
+
+═══════════════════════════════════════════════════════════════
+   💡 PRO TIPS:
+═══════════════════════════════════════════════════════════════
+
+• Custom Domain: Add it in Vercel Settings → Domains
+• Auto Deploy: Connect to GitHub for automatic updates
+• Analytics: Enable in Vercel dashboard (free tier available)
+• Environment: All storage uses localStorage (client-side)
+
+═══════════════════════════════════════════════════════════════
+
+Need help? Check README.md for detailed instructions!
+
+═══════════════════════════════════════════════════════════════

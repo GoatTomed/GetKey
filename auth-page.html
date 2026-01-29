@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyGuardius - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        body { background: #0a0a0a; color: #fafafa; }
+        .grain::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.03; pointer-events: none; }
+        .dot-pattern { background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 20px 20px; }
+        .btn-primary { transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary:hover { transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center p-6 grain relative overflow-hidden">
+        <div class="absolute inset-0 dot-pattern"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl"></div>
+        
+        <div class="relative w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center gap-2.5 mb-3">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-500">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span class="text-2xl font-bold">KeyGuardius</span>
+                </div>
+                <p class="text-sm text-zinc-500">Secure Roblox Key Management</p>
+            </div>
+
+            <div id="login-form" class="border border-white/[0.1] rounded-2xl p-8 bg-white/[0.02] backdrop-blur-xl">
+                <h2 class="text-xl font-bold mb-6">Login</h2>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-zinc-400">Username</label>
+                        <input id="login-username" type="text" placeholder="Enter username" class="w-full h-11 px-4 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-zinc-400">Password</label>
+                        <input id="login-password" type="password" placeholder="Enter password" class="w-full h-11 px-4 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <button onclick="handleLogin()" class="w-full h-11 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-semibold btn-primary">Login</button>
+                    <p class="text-center text-sm text-zinc-500">No account? <button onclick="showSignup()" class="text-blue-400 hover:text-blue-300 font-medium">Sign up</button></p>
+                </div>
+            </div>
+
+            <div id="signup-form" class="hidden border border-white/[0.1] rounded-2xl p-8 bg-white/[0.02] backdrop-blur-xl">
+                <h2 class="text-xl font-bold mb-6">Create Account</h2>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-zinc-400">Username</label>
+                        <input id="signup-username" type="text" placeholder="Choose username" class="w-full h-11 px-4 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-zinc-400">Password</label>
+                        <input id="signup-password" type="password" placeholder="Create password" class="w-full h-11 px-4 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-zinc-400">Confirm Password</label>
+                        <input id="signup-password-confirm" type="password" placeholder="Confirm password" class="w-full h-11 px-4 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <button onclick="handleSignup()" class="w-full h-11 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-semibold btn-primary">Create Account</button>
+                    <p class="text-center text-sm text-zinc-500">Already have an account? <button onclick="showLogin()" class="text-blue-400 hover:text-blue-300 font-medium">Login</button></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function initAdmin() {
+            if (!localStorage.getItem('kg_users')) {
+                localStorage.setItem('kg_users', JSON.stringify([{
+                    username: 'Tom',
+                    password: 'Tocson12',
+                    isAdmin: true,
+                    created: new Date().toISOString()
+                }]));
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('signup-form').classList.add('hidden');
+        }
+
+        function showSignup() {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.remove('hidden');
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!username || !password) return alert('Please enter username and password');
+
+            const users = JSON.parse(localStorage.getItem('kg_users') || '[]');
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                localStorage.setItem('kg_current_user', JSON.stringify(user));
+                let data = JSON.parse(localStorage.getItem(`kg_data_${username}`) || '{}');
+                if (!data.logs) data.logs = [];
+                data.logs.unshift({ id: Date.now(), time: new Date().toISOString(), msg: `User ${username} logged in`, type: 'info' });
+                localStorage.setItem(`kg_data_${username}`, JSON.stringify(data));
+                window.location.href = 'dashboard.html';
+            } else {
+                alert('Invalid credentials');
+            }
+        }
+
+        function handleSignup() {
+            const username = document.getElementById('signup-username').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-password-confirm').value;
+
+            if (!username || !password) return alert('Please fill all fields');
+            if (password.length < 6) return alert('Password must be at least 6 characters');
+            if (password !== confirm) return alert('Passwords do not match');
+
+            const users = JSON.parse(localStorage.getItem('kg_users') || '[]');
+            if (users.find(u => u.username === username)) return alert('Username already exists');
+
+            users.push({ username, password, isAdmin: false, created: new Date().toISOString() });
+            localStorage.setItem('kg_users', JSON.stringify(users));
+            localStorage.setItem(`kg_data_${username}`, JSON.stringify({ keys: [], checkpoints: [], logs: [], verifiedTokens: {}, sessionTokens: {}, verificationIds: {} }));
+
+            alert('Account created! You can now login.');
+            showLogin();
+            document.getElementById('login-username').value = username;
+        }
+
+        initAdmin();
+        if (localStorage.getItem('kg_current_user')) {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>

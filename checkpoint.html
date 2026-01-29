@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyGuardius - Checkpoint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        body { background: #0a0a0a; color: #fafafa; }
+        .grain::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.03; pointer-events: none; }
+        .dot-pattern { background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 20px 20px; }
+        .btn-primary { transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary:hover { transform: translateY(-1px); }
+        .provider-img { width: 24px; height: 24px; object-fit: contain; filter: brightness(1.2); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 grain">
+    <div class="absolute inset-0 dot-pattern"></div>
+    <div id="theme-glow" class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl"></div>
+    
+    <div class="relative w-full max-w-2xl">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center gap-2.5 mb-3">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-500">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span class="font-semibold text-xl">KeyGuardius</span>
+            </div>
+            <h1 class="text-3xl font-bold mb-2" id="cp-username"></h1>
+            <p class="text-sm text-zinc-500">Complete verification steps to receive your key</p>
+            <p class="text-xs text-zinc-600 font-mono mt-3" id="cp-device"></p>
+        </div>
+        
+        <div id="cp-steps-container" class="border border-white/[0.1] rounded-2xl bg-white/[0.02] backdrop-blur-xl p-6">
+            <div id="cp-steps" class="space-y-3"></div>
+        </div>
+        
+        <div id="cp-result" class="hidden mt-6"></div>
+    </div>
+
+    <script>
+        const themeColors = {
+            blue: { bg: '#1e40af', light: '#3b82f6' },
+            purple: { bg: '#5b21b6', light: '#8b5cf6' },
+            green: { bg: '#065f46', light: '#10b981' },
+            red: { bg: '#991b1b', light: '#ef4444' },
+            orange: { bg: '#9a3412', light: '#f97316' }
+        };
+
+        const providers = {
+            workink: { name: 'Work.ink', color: '#6366f1', image: 'https://i.imgur.com/NdGbNPO.png' },
+            lootlabs: { name: 'Lootlabs', color: '#8b5cf6', image: 'https://creators.lootlabs.gg/assets/svg/logo.svg' },
+            linkvertise: { name: 'Linkvertise', color: '#3b82f6', image: 'https://linkvertise.com/assets/img/linkvertise_logo_big.svg' },
+            luarmor: { name: 'Luarmor', color: '#10b981', image: 'https://luarmor.net/favicon.ico' },
+            cutyio: { name: 'Cuty.io', color: '#f59e0b', image: 'https://cdn.cuty.io/images/shared/favicon.ico' }
+        };
+
+        let deviceId = localStorage.getItem('device_id');
+        if (!deviceId) {
+            deviceId = Array(16).fill(0).map(() => Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
+            localStorage.setItem('device_id', deviceId);
+        }
+
+        function genKey() {
+            const c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let k = '';
+            for (let i = 0; i < 4; i++) {
+                if (i) k += '-';
+                for (let j = 0; j < 4; j++) k += c[Math.floor(Math.random() * c.length)];
+            }
+            return k;
+        }
+
+        function loadCheckpoint() {
+            const params = new URLSearchParams(window.location.search);
+            const username = params.get('u');
+            const cpId = params.get('cp');
+
+            if (!username || !cpId) {
+                alert('Invalid checkpoint URL');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('cp-username').textContent = username;
+            document.getElementById('cp-device').textContent = `Device: ${deviceId}`;
+
+            // Find checkpoint from all users
+            const users = JSON.parse(localStorage.getItem('kg_users') || '[]');
+            let checkpoint = null;
+            let ownerUsername = null;
+
+            for (const user of users) {
+                const userData = JSON.parse(localStorage.getItem(`kg_data_${user.username}`) || '{}');
+                const cp = (userData.checkpoints || []).find(c => c.id === cpId && c.user === username);
+                if (cp) {
+                    checkpoint = cp;
+                    ownerUsername = user.username;
+                    break;
+                }
+            }
+
+            if (!checkpoint) {
+                alert('Checkpoint not found');
+                window.location.href = `u.html?u=${username}`;
+                return;
+            }
+
+            const theme = themeColors[checkpoint.theme || 'blue'];
+            document.getElementById('theme-glow').className = `absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full blur-3xl`;
+            document.getElementById('theme-glow').style.background = `radial-gradient(circle, ${theme.light}20 0%, transparent 70%)`;
+
+            // Load progress
+            const userData = JSON.parse(localStorage.getItem(`kg_data_${ownerUsername}`) || '{}');
+            const sessionTokens = userData.sessionTokens || {};
+            const progress = [];
+
+            checkpoint.steps.forEach((step, i) => {
+                const sessionKey = `${cpId}-${step.token}-${deviceId}`;
+                progress[i] = sessionTokens[sessionKey] ? true : false;
+            });
+
+            renderSteps(checkpoint, progress, ownerUsername);
+        }
+
+        function renderSteps(checkpoint, progress, ownerUsername) {
+            const theme = themeColors[checkpoint.theme || 'blue'];
+            const stepsHtml = checkpoint.steps.map((step, i) => {
+                const done = progress[i];
+                const active = !done && (i === 0 || progress[i-1]);
+                const locked = !done && !active;
+                const prov = providers[step.prov];
+
+                return `
+                    <div class="border rounded-xl p-5 transition-all ${done ? 'border-green-500/30 bg-green-500/5' : 'border-white/[0.08] bg-black/20'} ${locked ? 'blur-sm pointer-events-none' : ''}">
+                        <div class="flex items-center gap-4">
+                            <div class="h-14 w-14 rounded-xl flex items-center justify-center text-base font-bold ${done ? 'bg-green-500 text-white' : 'text-white'}" style="${!done ? `background:${theme.light}` : ''}">
+                                ${done ? 'DONE' : ''}
+                                ${!done ? `<img src="${prov.image}" alt="${prov.name}" class="provider-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${step.num}</span>` : ''}
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-base mb-1">${step.title}</h3>
+                                ${done ? '<p class="text-xs text-green-400 font-medium">COMPLETED</p>' : `<p class="text-xs text-zinc-400">${prov.name}</p>`}
+                            </div>
+                            ${active ? `<a href="${step.url}" target="_blank"><button class="h-11 px-6 bg-blue-600 hover:bg-blue-500 rounded-xl text-sm font-bold text-white btn-primary">Start</button></a>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cp-steps').innerHTML = stepsHtml;
+
+            // Check if all done
+            if (progress.every(p => p)) {
+                showKeyResult(checkpoint, ownerUsername);
+            }
+        }
+
+        function showKeyResult(checkpoint, ownerUsername) {
+            const theme = themeColors[checkpoint.theme || 'blue'];
+            const key = genKey();
+            
+            // Save key to owner's data
+            const userData = JSON.parse(localStorage.getItem(`kg_data_${ownerUsername}`) || '{}');
+            if (!userData.keys) userData.keys = [];
+            
+            const keyObj = {
+                key: key,
+                status: 'active',
+                created: new Date().toISOString(),
+                exp: new Date(Date.now() + (checkpoint.keyDuration || 30) * 864e5).toISOString(),
+                hwid: deviceId,
+                checkpointId: checkpoint.id,
+                checkpointName: checkpoint.name,
+                username: checkpoint.user
+            };
+            
+            userData.keys.push(keyObj);
+            localStorage.setItem(`kg_data_${ownerUsername}`, JSON.stringify(userData));
+
+            document.getElementById('cp-result').innerHTML = `
+                <div class="border border-white/[0.1] rounded-2xl p-8 bg-white/[0.02] backdrop-blur-xl">
+                    <div class="flex items-center justify-center mb-6">
+                        <div class="h-16 w-16 rounded-2xl flex items-center justify-center" style="background:${theme.bg}">
+                            <svg class="h-8 w-8 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold text-center mb-2">All Steps Complete!</h3>
+                    <p class="text-sm text-zinc-500 text-center mb-6">Your license key has been generated</p>
+                    <div class="border border-white/[0.1] rounded-xl p-5 mb-4 bg-black/20">
+                        <p class="text-xs font-medium text-zinc-500 mb-3 text-center">Your License Key</p>
+                        <code class="block text-center text-xl font-mono font-bold tracking-wide mb-1" style="color:${theme.light}">${key}</code>
+                    </div>
+                    <div class="space-y-2">
+                        <button onclick="navigator.clipboard.writeText('${key}');alert('Key copied!')" class="w-full h-11 px-4 text-white rounded-xl text-sm font-semibold btn-primary" style="background:${theme.light}">Copy Key</button>
+                        <button onclick="window.location.href='u.html?u=${checkpoint.user}'" class="w-full h-11 px-4 bg-white/[0.06] hover:bg-white/[0.08] text-white rounded-xl text-sm font-medium border border-white/[0.08]">Get Another Key</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('cp-result').classList.remove('hidden');
+            document.getElementById('cp-steps-container').classList.add('hidden');
+        }
+
+        loadCheckpoint();
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    {
+      "source": "/u/:username",
+      "destination": "/u.html?u=:username"
+    },
+    {
+      "source": "/checkpoint/:username/:cpid",
+      "destination": "/checkpoint.html?u=:username&cp=:cpid"
+    }
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false
+}

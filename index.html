@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyGuardius - Secure Roblox Key Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Auto-redirect if logged in
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentUser = localStorage.getItem('kg_current_user');
+            if (currentUser) {
+                window.location.href = 'dashboard.html';
+            }
+        });
+    </script>
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        body { background: #0a0a0a; color: #fafafa; }
+        .grain::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+        }
+        .dot-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .btn-primary { transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary:hover { transform: translateY(-1px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-hidden grain">
+    <div class="absolute inset-0 dot-pattern"></div>
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl"></div>
+    
+    <nav class="relative border-b border-white/[0.08] backdrop-blur-xl bg-black/40">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-500">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span class="font-semibold text-[15px]">KeyGuardius</span>
+            </div>
+            <div class="flex gap-2">
+                <a href="auth-page.html" class="h-9 px-4 bg-white/[0.06] hover:bg-white/[0.08] text-white text-sm font-medium rounded-lg border border-white/[0.08] btn-primary">Login</a>
+                <a href="auth-page.html" class="h-9 px-4 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="flex-1 flex items-center justify-center px-6 relative">
+        <div class="max-w-4xl mx-auto text-center space-y-8 py-20">
+            <div class="space-y-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-white/[0.06] border border-white/[0.08] rounded-full text-xs font-medium text-blue-400">
+                    <div class="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse"></div>
+                    Roblox Key Management
+                </div>
+                <h1 class="text-6xl md:text-7xl font-bold tracking-tight leading-[1.1]">KeyGuardius</h1>
+                <p class="text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">Secure Roblox key system management with verification flows and HWID protection.</p>
+            </div>
+            
+            <div class="flex gap-3 justify-center">
+                <a href="auth-page.html" class="h-11 px-6 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg btn-primary">Get Started</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto pt-12">
+                <div class="p-5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-left">
+                    <svg class="h-8 w-8 text-blue-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                    </svg>
+                    <h3 class="font-semibold text-sm mb-1.5">HWID Locking</h3>
+                    <p class="text-xs text-zinc-500 leading-relaxed">Bind keys to hardware for enhanced security</p>
+                </div>
+                <div class="p-5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-left">
+                    <svg class="h-8 w-8 text-blue-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/>
+                    </svg>
+                    <h3 class="font-semibold text-sm mb-1.5">Callback URLs</h3>
+                    <p class="text-xs text-zinc-500 leading-relaxed">Integrate with Work.ink, Lootlabs, and more</p>
+                </div>
+                <div class="p-5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-left">
+                    <svg class="h-8 w-8 text-blue-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+                    </svg>
+                    <h3 class="font-semibold text-sm mb-1.5">Fast Setup</h3>
+                    <p class="text-xs text-zinc-500 leading-relaxed">Create verification flows in minutes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="relative border-t border-white/[0.08] backdrop-blur-xl bg-black/40 py-6">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-xs text-zinc-500">KeyGuardius © 2026</p>
+        </div>
+    </footer>
+</body>
+</html>
